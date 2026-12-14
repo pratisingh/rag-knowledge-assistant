@@ -1,0 +1,44 @@
+<main class="shell">
+  <header>
+    <div class="brand"><span class="logo">RK</span><div><strong>Knowledge Assistant</strong><small>Retrieval-Augmented Generation</small></div></div>
+    <span class="status"><i></i> API connected</span>
+  </header>
+
+  <section class="workspace">
+    <aside>
+      <h2>Sources</h2>
+      <label class="upload">
+        <input type="file" accept="application/pdf" (change)="upload($event)" [disabled]="uploading()" />
+        <span>{{ uploading() ? 'Indexing...' : 'Upload PDF' }}</span>
+      </label>
+      @if (uploadMessage()) { <p class="upload-status">{{ uploadMessage() }}</p> }
+      <div class="info"><b>How it works</b><span>Chunk → Embed → Retrieve → Generate</span></div>
+    </aside>
+
+    <div class="chat">
+      <div class="hero"><span>ASK YOUR DOCUMENTS</span><h1>What would you like to know?</h1></div>
+
+      @if (answer(); as result) {
+        <article class="answer">
+          <h3>Answer</h3>
+          <p>{{ result.answer }}</p>
+          @if (result.citations.length) {
+            <h3>Sources</h3>
+            <div class="citations">
+              @for (citation of result.citations; track $index) {
+                <div><strong>[{{ $index + 1 }}] {{ citation.documentName }}</strong><small>Page {{ citation.page }}</small><p>{{ citation.excerpt }}</p></div>
+              }
+            </div>
+          }
+        </article>
+      } @else {
+        <div class="empty">Upload a PDF, then ask a focused question about its content.</div>
+      }
+
+      <form class="prompt" (submit)="ask(); $event.preventDefault()">
+        <input [(ngModel)]="question" name="question" placeholder="Ask a question about your documents..." />
+        <button type="submit" [disabled]="asking()">{{ asking() ? 'Thinking...' : 'Ask' }}</button>
+      </form>
+    </div>
+  </section>
+</main>
