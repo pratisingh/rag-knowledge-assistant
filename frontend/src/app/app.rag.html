@@ -1,9 +1,22 @@
 <main class="shell">
   <header>
     <div class="brand"><span class="logo">RK</span><div><strong>Knowledge Assistant</strong><small>Retrieval-Augmented Generation</small></div></div>
-    <span class="status"><i></i> API connected</span>
+    <div class="session">
+      <span class="status" [class.offline]="!apiOnline()"><i></i> {{ apiOnline() ? 'API connected' : 'API unreachable' }}</span>
+      @if (auth.isAuthenticated()) { <button type="button" class="link" (click)="logout()">Sign out</button> }
+    </div>
   </header>
 
+  @if (!auth.isAuthenticated()) {
+    <form class="login" (submit)="login(); $event.preventDefault()">
+      <h1>Sign in</h1>
+      <small>Demo authentication</small>
+      <input type="email" [(ngModel)]="email" name="email" placeholder="Email" autocomplete="username" required />
+      <input type="password" [(ngModel)]="password" name="password" placeholder="Password" autocomplete="current-password" required />
+      @if (loginError()) { <p class="error" role="alert">{{ loginError() }}</p> }
+      <button type="submit" [disabled]="loggingIn()">{{ loggingIn() ? 'Signing in...' : 'Sign in' }}</button>
+    </form>
+  } @else {
   <section class="workspace">
     <aside>
       <h2>Sources</h2>
@@ -12,6 +25,11 @@
         <span>{{ uploading() ? 'Indexing...' : 'Upload PDF' }}</span>
       </label>
       @if (uploadMessage()) { <p class="upload-status">{{ uploadMessage() }}</p> }
+      <ul class="docs">
+        @for (document of documents(); track document.id) {
+          <li><strong>{{ document.name }}</strong><small>{{ document.pages }} pages · {{ document.chunks }} chunks</small></li>
+        }
+      </ul>
       <div class="info"><b>How it works</b><span>Chunk → Embed → Retrieve → Generate</span></div>
     </aside>
 
@@ -36,9 +54,10 @@
       }
 
       <form class="prompt" (submit)="ask(); $event.preventDefault()">
-        <input [(ngModel)]="question" name="question" placeholder="Ask a question about your documents..." />
-        <button type="submit" [disabled]="asking()">{{ asking() ? 'Thinking...' : 'Ask' }}</button>
+        <input [(ngModel)]="question" name="question" maxlength="2000" placeholder="Ask a question about your documents..." />
+        <button type="submit" [disabled]="asking() || !question.trim()">{{ asking() ? 'Thinking...' : 'Ask' }}</button>
       </form>
     </div>
   </section>
+  }
 </main>

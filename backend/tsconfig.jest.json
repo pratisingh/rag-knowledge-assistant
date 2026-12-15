@@ -1,0 +1,15 @@
+{
+  "//": "Standalone config for ts-jest. @nestjs/config, @nestjs/jwt and @nestjs/throttler are ESM-only, so they (and only they) are transpiled to CommonJS for Jest.",
+  "compilerOptions": {
+    "allowJs": true,
+    "module": "commonjs",
+    "moduleResolution": "node10",
+    "target": "ES2023",
+    "esModuleInterop": true,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "skipLibCheck": true,
+    "strictNullChecks": true,
+    "noImplicitAny": false
+  }
+}
